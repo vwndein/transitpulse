@@ -20,3 +20,8 @@
 ## Implications
 - stop_id + current_status are provided, so stop-level arrival detection does not need to be inferred from coordinates alone
 - Static GTFS (routes, stops, trips, stop_times) includes both bus (route_type 3) and light rail (route_type 0)
+
+## Stale vehicles (found Dec 7 while running the worker)
+- Some vehicles report a timestamp 5–10 minutes older than the feed header (e.g. rows at 20:08 UTC when the worker started at 20:18 UTC)
+- Throughput once stable: ~1,400 rows/minute (~2M rows/day) after deduplication
+- TODO Step 4: drop or flag positions whose vehicle timestamp lags the feed header by more than a threshold
