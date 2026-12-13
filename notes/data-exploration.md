@@ -46,3 +46,9 @@
 ## First delay numbers (Dec 7 afternoon, ~2.5 h of data)
 - 1,805 stop arrivals; median delay -54 s (early), mean -1.1 min, p10 -278 s, p90 +141 s; 0 rows off by more than 1 h
 - Open question: buses look early on average. Off-peak timing or measurement bias? Re-check in Step 6 with multi-day data and peak hours
+
+## Light rail lacks stop status (found Dec 13 via /vehicles/latest)
+- Light rail / streetcar vehicles (route_type 0: A, B, S) report stop_id and bearing but current_status = null and speed = null
+- Only buses (route_type 3) report STOPPED_AT / INCOMING_AT
+- Impact: stop_arrivals (based on STOPPED_AT) currently contains buses only
+- Option for Step 6: detect light rail arrivals by GPS distance to the stop (e.g. < 30 m)
