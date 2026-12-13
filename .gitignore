@@ -3,4 +3,4 @@
 __pycache__/
 data/
 .DS_Store
-/web/public/maplibre-gl-worker.mjs
+/web/public/maplibre-gl-worker.mjs.pytest_cache/

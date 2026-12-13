@@ -4,6 +4,8 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
+from api.deltas import compact
+from api.deltas import diff
 from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,21 +32,6 @@ ORDER BY cp.vehicle_id, cp.observed_at DESC
 """
 
 
-def compact(row):
-    """Small, map-ready representation of one vehicle."""
-    return {
-        "id": row["vehicle_id"],
-        "route": row["route_short_name"],
-        "type": row["route_type"],
-        "status": row["current_status"],
-        "lat": round(row["lat"], 5),
-        "lon": round(row["lon"], 5),
-        "bearing": row["bearing"],
-        "speed": row["speed_mps"],
-        "trip": row["trip_id"],
-        "stop": row["stop_id"],
-        "ts": int(row["observed_at"].timestamp()),
-    }
 
 
 class Hub:
@@ -76,13 +63,7 @@ async def fetch_vehicles():
         cur = await conn.execute(LATEST_VEHICLES_SQL)
         return {r["vehicle_id"]: compact(r) for r in await cur.fetchall()}
 
-def diff(old, new):
-    """Only the fields that changed (plus id); the full object for new vehicles."""
-    if old is None:
-        return new
-    changed = {k: v for k, v in new.items() if old.get(k) != v}
-    changed["id"] = new["id"]
-    return changed
+
 
 async def broadcast_loop():
     """One query every few seconds, shared by every connected client."""
