@@ -16,3 +16,9 @@
 - **Stale threshold 2 min.** Staleness p99 = 41 s.
 - **Drop (0, 0) coordinates and speeds > 40 m/s.** 0.1% of rows, all GPS failures.
 - **Trust stop_id, not the feed's current_stop_sequence.** In ~15% of STOPPED_AT rows they disagree; GPS shows the stop_id stop is 8 m away (median) vs 26 km for the sequence stop.
+
+## Real-time API
+- **One shared broadcast loop** queries the database every 5 s, no matter how many browsers are connected, so DB load does not grow with users.
+- **Snapshot on connect, then deltas.** Per-vehicle deltas saved only 48.7%: in every 5 s tick, 70–90% of vehicles report a new position because vehicle timestamps are staggered.
+- **Field-level deltas** (only the changed fields plus id) cut each update from ~68 KB to ~19–27 KB: **72.8% bandwidth saved** over 24 broadcasts (~360 vehicles, Sunday). Measured before permessage-deflate compression.
+- REST `/vehicles/latest`: 364 vehicles in 31 ms (98 KB).
