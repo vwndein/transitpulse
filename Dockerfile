@@ -4,4 +4,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN uv pip install --system --no-cache -r requirements.txt
 COPY ingestion/ ingestion/
+COPY api/ api/
 CMD ["python", "-u", "ingestion/worker.py"]
