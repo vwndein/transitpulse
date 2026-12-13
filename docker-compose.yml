@@ -34,5 +34,21 @@ services:
       - db
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2
+    profiles: ["prod"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  caddy_data:
