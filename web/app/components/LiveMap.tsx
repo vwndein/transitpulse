@@ -171,15 +171,15 @@ export default function LiveMap() {
 
   return (
     <div className="relative h-screen w-full">
-      <div ref={container} className="h-full w-full" />{" "}
-      <div className="absolute left-4 top-4 rounded-lg bg-white/90 px-4 py-3 shadow">
+      <div ref={container} className="h-full w-full" />
+      <div className="absolute left-4 top-4 rounded-lg bg-white/90 px-4 py-3 text-gray-900 shadow">
         <h1 className="text-lg font-semibold">TransitPulse</h1>
         <p className="text-sm text-gray-600">Valley Metro · {status}</p>
         <p className="text-sm">{count} vehicles</p>
         <select
           value={route}
           onChange={(e) => setRoute(e.target.value)}
-          className="mt-2 w-full rounded border border-gray-300 bg-white px-2 py-1 text-sm"
+          className="mt-2 w-full rounded border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
         >
           <option value="all">All routes</option>
           {routes.map((r) => (
@@ -189,7 +189,8 @@ export default function LiveMap() {
           ))}
         </select>
       </div>
-      <div className="absolute bottom-8 left-4 rounded-lg bg-white/90 px-4 py-3 text-sm shadow">
+      <div className="absolute bottom-8 left-4 rounded-lg bg-white/90 px-4 py-3 text-sm text-gray-900 shadow">
+        {" "}
         {[
           { key: "rail", label: "Light rail", color: "#2563eb" },
           { key: "bus", label: "Bus (on a trip)", color: "#ea580c" },
