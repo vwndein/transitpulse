@@ -75,6 +75,31 @@ function inServiceArea(lon: number, lat: number) {
   );
 }
 
+const LAST_POS_KEY = "tp:lastPos";
+
+// Last known visitor location (kept only in this browser), so a slow or
+// failed geolocation lookup still opens the map near them.
+function loadLastPos(): [number, number] | null {
+  try {
+    const { lon, lat, t } = JSON.parse(
+      localStorage.getItem(LAST_POS_KEY) ?? "null",
+    );
+    if (Date.now() - t > 24 * 3600_000 || !inServiceArea(lon, lat)) return null;
+    return [lon, lat];
+  } catch {
+    return null;
+  }
+}
+
+function saveLastPos(lon: number, lat: number) {
+  try {
+    localStorage.setItem(
+      LAST_POS_KEY,
+      JSON.stringify({ lon, lat, t: Date.now() }),
+    );
+  } catch {}
+}
+
 function kindOf(v: Vehicle): Kind {
   return v.type === 0 ? "rail" : v.trip ? "bus" : "idle";
 }
@@ -105,11 +130,12 @@ export default function LiveMap() {
 
   useEffect(() => {
     maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+    const last = loadLastPos();
     const map = new maplibregl.Map({
       container: container.current!,
       style: "https://tiles.openfreemap.org/styles/positron",
-      center: VALLEY_CENTER,
-      zoom: 10,
+      center: last ?? VALLEY_CENTER,
+      zoom: last ? 13 : 10,
       attributionControl: { compact: true },
     });
     mapRef.current = map;
@@ -130,6 +156,10 @@ export default function LiveMap() {
       trackUserLocation: true,
     });
     map.addControl(geolocate, "top-right");
+    geolocate.on("error", () => {
+      const lastPos = loadLastPos();
+      if (lastPos) map.flyTo({ center: lastPos, zoom: 14 });
+    });
 
     const vehicles = new Map<string, Vehicle>();
     let ws: WebSocket | null = null;
@@ -227,27 +257,24 @@ export default function LiveMap() {
         () => (map.getCanvas().style.cursor = ""),
       );
 
-      // Start near the visitor if they are in the Valley. Denied permission,
-      // an error, or a location elsewhere all keep the whole-region view.
+      // Look up a fresh location. If the visitor is in the Valley, turn on the
+      // locate control (blue dot + zoom). Denied permission, a timeout, or a
+      // location elsewhere leave the map where it opened.
       navigator.geolocation?.getCurrentPosition(
         ({ coords }) => {
-          console.log(
-            "geo",
-            coords.longitude,
-            coords.latitude,
-            inServiceArea(coords.longitude, coords.latitude),
-          );
+          saveLastPos(coords.longitude, coords.latitude);
           if (!inServiceArea(coords.longitude, coords.latitude)) return;
+          // The control finishes its own setup asynchronously and trigger()
+          // returns false until then, so retry for up to ~5 s.
           let tries = 0;
           const tryTrigger = () => {
             if (closed) return;
-            const ok = geolocate.trigger();
-            console.log("trigger", tries, ok);
-            if (!ok && ++tries < 25) setTimeout(tryTrigger, 200);
+            if (!geolocate.trigger() && ++tries < 25)
+              setTimeout(tryTrigger, 200);
           };
           tryTrigger();
         },
-        (err) => console.log("geo error", err.code, err.message),
+        () => {},
         { maximumAge: 5 * 60_000, timeout: 20_000 },
       );
 
