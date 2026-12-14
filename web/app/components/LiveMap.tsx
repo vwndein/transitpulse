@@ -109,8 +109,7 @@ export default function LiveMap() {
         new maplibregl.Popup({ offset: 8 })
           .setLngLat(e.lngLat)
           .setHTML(
-            `<div style="font-size:13px;line-height:1.5">
-              <b>${p.type === 0 ? "Light rail" : "Bus"} ${p.route ?? "(no route)"}</b><br/>
+            `<div style="font-size:13px;line-height:1.5;color:#111827">              <b>${p.type === 0 ? "Light rail" : "Bus"} ${p.route ?? "(no route)"}</b><br/>
               Vehicle ${p.id}<br/>
               ${p.status ?? "—"} · ${mph}<br/>
               <span style="color:#6b7280">updated ${age}s ago</span>
